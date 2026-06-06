@@ -1,8 +1,7 @@
-# NhậtKý Công — Tài liệu Tính Năng Đầy Đủ
+# NhậtKý Công — Danh sách Tính Năng
 
-> **Phiên bản:** 2.0 (Cập nhật sau nghiên cứu thị trường)
+> **Phiên bản:** 2.0
 > **Nền tảng:** Mobile App (iOS & Android)
-> **Mô hình:** Miễn phí hoàn toàn (giai đoạn đầu)
 > **Đối tượng:** Cá nhân / Freelancer & Tổ chức (hộ kinh doanh → doanh nghiệp vừa ≤50 người)
 
 ---
@@ -71,7 +70,7 @@
 
 ---
 
-## 3. Quản lý nghỉ phép ⭐ (Nhóm mới)
+## 3. Quản lý nghỉ phép
 
 | # | Tính năng | Đối tượng |
 |---|-----------|-----------|
@@ -151,7 +150,7 @@
 
 ---
 
-## 7. Quản lý tổ chức ⭐ (Nhóm mới — tách riêng)
+## 7. Quản lý tổ chức
 
 | # | Tính năng | Đối tượng |
 |---|-----------|-----------|
@@ -169,7 +168,7 @@
 ## 8. Cài đặt & Cá nhân hóa
 
 | # | Tính năng | Đối tượng |
-|---|-----------|---------|
+|---|-----------|-----------|
 | 8.1 | Giao diện sáng / tối (Dark mode / Light mode) | 🟢 Cả hai |
 | 8.2 | Ngôn ngữ: Tiếng Việt / English | 🟢 Cả hai |
 | 8.3 | Cài giờ nhắc check-in / check-out hàng ngày | 🟢 Cả hai |
@@ -185,7 +184,7 @@
 
 ---
 
-## 9. Tiện ích & Tích hợp ⭐ (Nhóm mới)
+## 9. Tiện ích & Tích hợp
 
 | # | Tính năng | Đối tượng |
 |---|-----------|-----------|
@@ -200,7 +199,7 @@
 
 ---
 
-## 10. Bảo mật & Quyền riêng tư ⭐ (Nhóm mới)
+## 10. Bảo mật & Quyền riêng tư
 
 | # | Tính năng | Đối tượng |
 |---|-----------|-----------|
@@ -213,85 +212,18 @@
 
 ---
 
-## Tổng quan số lượng tính năng
+## Tổng quan số lượng
 
-| Nhóm | Tính năng hiện có | Tính năng mới đề xuất ⭐ | Tổng |
-|------|:-----------------:|:----------------------:|:----:|
+| Nhóm | Hiện có | Mới ⭐ | Tổng |
+|------|:-------:|:------:|:----:|
 | 1. Onboarding & Đăng nhập | 5 | 3 | 8 |
 | 2. Chấm công | 13 | 10 | 23 |
-| 3. Quản lý nghỉ phép (mới) | 0 | 6 | 6 |
+| 3. Quản lý nghỉ phép | 0 | 6 | 6 |
 | 4. Lịch âm dương | 5 | 6 | 11 |
 | 5. Đặt lịch hẹn & Thông báo | 7 | 6 | 13 |
 | 6. Thống kê & Báo cáo | 8 | 7 | 15 |
-| 7. Quản lý tổ chức (mới) | 0 | 8 | 8 |
+| 7. Quản lý tổ chức | 0 | 8 | 8 |
 | 8. Cài đặt & Cá nhân hóa | 6 | 6 | 12 |
-| 9. Tiện ích & Tích hợp (mới) | 0 | 8 | 8 |
-| 10. Bảo mật & Quyền riêng tư (mới) | 0 | 6 | 6 |
-| **TỔNG CỘNG** | **44** | **66** | **~110 tính năng** |
-
----
-
-## Lộ trình phát triển 3 Phase
-
-### 🚀 Phase 1 — MVP (Tháng 1–2)
-*Mục tiêu: Ra mắt được, dùng được ngay*
-
-**Cá nhân:**
-- Onboarding (Google, Zalo, Anonymous) + chọn loại tài khoản
-- Check-in / Check-out thủ công + timer chạy ngầm
-- Lịch âm dương đầy đủ (hiển thị, chuyển đổi, tiết khí)
-- Đặt lịch hẹn cơ bản (1 lần + lặp lại hằng ngày/tuần/tháng/năm)
-- Thông báo push
-- Thống kê giờ làm cơ bản
-
-**Tổ chức:**
-- Check-in / Check-out nhân viên
-- Quản lý danh sách nhân viên cơ bản
-- Mã mời tham gia tổ chức
-
----
-
-### ⚙️ Phase 2 — Hoàn thiện (Tháng 3–5)
-*Mục tiêu: Chuyên nghiệp, đủ dùng cho doanh nghiệp nhỏ*
-
-- QR Code check-in + GPS xác minh vị trí + Geofencing
-- Quản lý ca làm việc, lịch phân ca
-- Nghỉ phép: xin nghỉ, duyệt nghỉ, theo dõi số ngày phép
-- Dashboard realtime cho admin
-- Tính lương sơ bộ
-- Widget màn hình chính iOS & Android
-- Đồng bộ Google Calendar
-- Xuất báo cáo Excel / PDF
-- Chế độ offline
-
----
-
-### 🌟 Phase 3 — Mở rộng (Tháng 6–9)
-*Mục tiêu: Nổi bật trên thị trường, tính năng độc đáo*
-
-- Lịch hẹn nhóm + thông báo qua Zalo / SMS
-- Apple Watch / WearOS support
-- Siri / Google Assistant integration
-- Timesheet gửi khách hàng (freelancer)
-- Audit log & chống gian lận chấm công
-- Thống kê nâng cao: so sánh, xu hướng, biểu đồ
-- Gửi báo cáo tự động cuối tháng
-- Import/export hàng loạt
-- Xác thực 2 bước (2FA)
-
----
-
-## Điểm khác biệt cạnh tranh (USP)
-
-| # | Điểm mạnh độc đáo |
-|---|------------------|
-| 1 | **Duy nhất** tích hợp âm lịch sâu vào chấm công & lịch hẹn |
-| 2 | Lặp lịch theo ngày âm (mùng 1, rằm) — không app nào ở VN có |
-| 3 | Giao diện tiếng Việt hoàn toàn, phù hợp văn hoá Việt |
-| 4 | Đăng nhập Zalo — quen thuộc với 99% người dùng VN |
-| 5 | Chạy offline hoàn toàn — không cần mạng vẫn chấm công được |
-| 6 | Một app cho cả cá nhân lẫn doanh nghiệp nhỏ |
-
----
-
-*Tài liệu NhậtKý Công v2.0 — Cập nhật sau nghiên cứu thị trường tháng 6/2026*
+| 9. Tiện ích & Tích hợp | 0 | 8 | 8 |
+| 10. Bảo mật & Quyền riêng tư | 0 | 6 | 6 |
+| **TỔNG** | **44** | **66** | **~110** |
