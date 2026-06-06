@@ -97,6 +97,7 @@ lib/
 | @docs/api-integration.md | dio setup, interceptors, error mapping, freezed model |
 | @docs/testing.md | Unit/widget/integration test patterns |
 | @docs/adr/ | Architecture Decision Records |
+| @docs/NhatKyCong_TinhNang_v2.md | Business specs đầy đủ — ~110 tính năng, lộ trình 3 Phase, USP |
 
 ---
 
