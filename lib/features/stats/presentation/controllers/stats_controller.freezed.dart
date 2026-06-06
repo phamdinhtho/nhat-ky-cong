@@ -21,7 +21,12 @@ mixin _$StatsData {
   int get presentDays => throw _privateConstructorUsedError;
   int get lateDays => throw _privateConstructorUsedError;
   int get absentDays => throw _privateConstructorUsedError;
-  List<DailyStats> get dailyStats => throw _privateConstructorUsedError;
+  List<DailyStats> get dailyStats =>
+      throw _privateConstructorUsedError; // comparison with previous period
+  Duration get prevTotalDuration => throw _privateConstructorUsedError;
+  int get prevPresentDays => throw _privateConstructorUsedError;
+  int get prevLateDays => throw _privateConstructorUsedError;
+  int get prevAbsentDays => throw _privateConstructorUsedError;
 
   /// Create a copy of StatsData
   /// with the given fields replaced by the non-null parameter values.
@@ -41,7 +46,11 @@ abstract class $StatsDataCopyWith<$Res> {
       int presentDays,
       int lateDays,
       int absentDays,
-      List<DailyStats> dailyStats});
+      List<DailyStats> dailyStats,
+      Duration prevTotalDuration,
+      int prevPresentDays,
+      int prevLateDays,
+      int prevAbsentDays});
 }
 
 /// @nodoc
@@ -65,6 +74,10 @@ class _$StatsDataCopyWithImpl<$Res, $Val extends StatsData>
     Object? lateDays = null,
     Object? absentDays = null,
     Object? dailyStats = null,
+    Object? prevTotalDuration = null,
+    Object? prevPresentDays = null,
+    Object? prevLateDays = null,
+    Object? prevAbsentDays = null,
   }) {
     return _then(_value.copyWith(
       records: null == records
@@ -91,6 +104,22 @@ class _$StatsDataCopyWithImpl<$Res, $Val extends StatsData>
           ? _value.dailyStats
           : dailyStats // ignore: cast_nullable_to_non_nullable
               as List<DailyStats>,
+      prevTotalDuration: null == prevTotalDuration
+          ? _value.prevTotalDuration
+          : prevTotalDuration // ignore: cast_nullable_to_non_nullable
+              as Duration,
+      prevPresentDays: null == prevPresentDays
+          ? _value.prevPresentDays
+          : prevPresentDays // ignore: cast_nullable_to_non_nullable
+              as int,
+      prevLateDays: null == prevLateDays
+          ? _value.prevLateDays
+          : prevLateDays // ignore: cast_nullable_to_non_nullable
+              as int,
+      prevAbsentDays: null == prevAbsentDays
+          ? _value.prevAbsentDays
+          : prevAbsentDays // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -109,7 +138,11 @@ abstract class _$$StatsDataImplCopyWith<$Res>
       int presentDays,
       int lateDays,
       int absentDays,
-      List<DailyStats> dailyStats});
+      List<DailyStats> dailyStats,
+      Duration prevTotalDuration,
+      int prevPresentDays,
+      int prevLateDays,
+      int prevAbsentDays});
 }
 
 /// @nodoc
@@ -131,6 +164,10 @@ class __$$StatsDataImplCopyWithImpl<$Res>
     Object? lateDays = null,
     Object? absentDays = null,
     Object? dailyStats = null,
+    Object? prevTotalDuration = null,
+    Object? prevPresentDays = null,
+    Object? prevLateDays = null,
+    Object? prevAbsentDays = null,
   }) {
     return _then(_$StatsDataImpl(
       records: null == records
@@ -157,6 +194,22 @@ class __$$StatsDataImplCopyWithImpl<$Res>
           ? _value._dailyStats
           : dailyStats // ignore: cast_nullable_to_non_nullable
               as List<DailyStats>,
+      prevTotalDuration: null == prevTotalDuration
+          ? _value.prevTotalDuration
+          : prevTotalDuration // ignore: cast_nullable_to_non_nullable
+              as Duration,
+      prevPresentDays: null == prevPresentDays
+          ? _value.prevPresentDays
+          : prevPresentDays // ignore: cast_nullable_to_non_nullable
+              as int,
+      prevLateDays: null == prevLateDays
+          ? _value.prevLateDays
+          : prevLateDays // ignore: cast_nullable_to_non_nullable
+              as int,
+      prevAbsentDays: null == prevAbsentDays
+          ? _value.prevAbsentDays
+          : prevAbsentDays // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -170,7 +223,11 @@ class _$StatsDataImpl extends _StatsData {
       required this.presentDays,
       required this.lateDays,
       required this.absentDays,
-      final List<DailyStats> dailyStats = const []})
+      final List<DailyStats> dailyStats = const [],
+      this.prevTotalDuration = Duration.zero,
+      this.prevPresentDays = 0,
+      this.prevLateDays = 0,
+      this.prevAbsentDays = 0})
       : _records = records,
         _dailyStats = dailyStats,
         super._();
@@ -200,9 +257,23 @@ class _$StatsDataImpl extends _StatsData {
     return EqualUnmodifiableListView(_dailyStats);
   }
 
+// comparison with previous period
+  @override
+  @JsonKey()
+  final Duration prevTotalDuration;
+  @override
+  @JsonKey()
+  final int prevPresentDays;
+  @override
+  @JsonKey()
+  final int prevLateDays;
+  @override
+  @JsonKey()
+  final int prevAbsentDays;
+
   @override
   String toString() {
-    return 'StatsData(records: $records, totalDuration: $totalDuration, presentDays: $presentDays, lateDays: $lateDays, absentDays: $absentDays, dailyStats: $dailyStats)';
+    return 'StatsData(records: $records, totalDuration: $totalDuration, presentDays: $presentDays, lateDays: $lateDays, absentDays: $absentDays, dailyStats: $dailyStats, prevTotalDuration: $prevTotalDuration, prevPresentDays: $prevPresentDays, prevLateDays: $prevLateDays, prevAbsentDays: $prevAbsentDays)';
   }
 
   @override
@@ -220,7 +291,15 @@ class _$StatsDataImpl extends _StatsData {
             (identical(other.absentDays, absentDays) ||
                 other.absentDays == absentDays) &&
             const DeepCollectionEquality()
-                .equals(other._dailyStats, _dailyStats));
+                .equals(other._dailyStats, _dailyStats) &&
+            (identical(other.prevTotalDuration, prevTotalDuration) ||
+                other.prevTotalDuration == prevTotalDuration) &&
+            (identical(other.prevPresentDays, prevPresentDays) ||
+                other.prevPresentDays == prevPresentDays) &&
+            (identical(other.prevLateDays, prevLateDays) ||
+                other.prevLateDays == prevLateDays) &&
+            (identical(other.prevAbsentDays, prevAbsentDays) ||
+                other.prevAbsentDays == prevAbsentDays));
   }
 
   @override
@@ -231,7 +310,11 @@ class _$StatsDataImpl extends _StatsData {
       presentDays,
       lateDays,
       absentDays,
-      const DeepCollectionEquality().hash(_dailyStats));
+      const DeepCollectionEquality().hash(_dailyStats),
+      prevTotalDuration,
+      prevPresentDays,
+      prevLateDays,
+      prevAbsentDays);
 
   /// Create a copy of StatsData
   /// with the given fields replaced by the non-null parameter values.
@@ -249,7 +332,11 @@ abstract class _StatsData extends StatsData {
       required final int presentDays,
       required final int lateDays,
       required final int absentDays,
-      final List<DailyStats> dailyStats}) = _$StatsDataImpl;
+      final List<DailyStats> dailyStats,
+      final Duration prevTotalDuration,
+      final int prevPresentDays,
+      final int prevLateDays,
+      final int prevAbsentDays}) = _$StatsDataImpl;
   const _StatsData._() : super._();
 
   @override
@@ -263,7 +350,15 @@ abstract class _StatsData extends StatsData {
   @override
   int get absentDays;
   @override
-  List<DailyStats> get dailyStats;
+  List<DailyStats> get dailyStats; // comparison with previous period
+  @override
+  Duration get prevTotalDuration;
+  @override
+  int get prevPresentDays;
+  @override
+  int get prevLateDays;
+  @override
+  int get prevAbsentDays;
 
   /// Create a copy of StatsData
   /// with the given fields replaced by the non-null parameter values.

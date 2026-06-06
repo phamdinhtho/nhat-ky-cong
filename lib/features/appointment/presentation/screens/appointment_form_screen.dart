@@ -19,11 +19,13 @@ class AppointmentFormScreen extends ConsumerStatefulWidget {
 class _AppointmentFormScreenState extends ConsumerState<AppointmentFormScreen> {
   final _titleCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
+  final _participantCtrl = TextEditingController();
   DateTime _startTime = DateTime.now().add(const Duration(hours: 1));
   RecurrenceType _recurrence = RecurrenceType.none;
   bool _isLunarDate = false;
   int? _reminderMinutes = 15;
   bool _isLoading = false;
+  final List<String> _participants = [];
 
   bool get _isEditing => widget.appointmentId != null;
 
@@ -31,6 +33,7 @@ class _AppointmentFormScreenState extends ConsumerState<AppointmentFormScreen> {
   void dispose() {
     _titleCtrl.dispose();
     _descCtrl.dispose();
+    _participantCtrl.dispose();
     super.dispose();
   }
 
@@ -52,6 +55,15 @@ class _AppointmentFormScreenState extends ConsumerState<AppointmentFormScreen> {
     });
   }
 
+  void _addParticipant() {
+    final name = _participantCtrl.text.trim();
+    if (name.isEmpty || _participants.contains(name)) return;
+    setState(() {
+      _participants.add(name);
+      _participantCtrl.clear();
+    });
+  }
+
   Future<void> _save() async {
     if (_titleCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -69,6 +81,7 @@ class _AppointmentFormScreenState extends ConsumerState<AppointmentFormScreen> {
       recurrence: _recurrence,
       isLunarDate: _isLunarDate,
       reminderMinutes: _reminderMinutes,
+      participants: List<String>.from(_participants),
     );
 
     final ok = _isEditing
@@ -154,6 +167,49 @@ class _AppointmentFormScreenState extends ConsumerState<AppointmentFormScreen> {
                     onTap: () => setState(() => _reminderMinutes = 60)),
               ],
             ),
+            const SizedBox(height: 16),
+            const Divider(),
+
+            // Participants (group appointment)
+            Text('Người tham dự', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _participantCtrl,
+                    decoration: const InputDecoration(
+                      hintText: 'Tên hoặc email...',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
+                    onSubmitted: (_) => _addParticipant(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  onPressed: _addParticipant,
+                  icon: const Icon(Icons.person_add_outlined),
+                ),
+              ],
+            ),
+            if (_participants.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: _participants
+                    .map((p) => Chip(
+                          label: Text(p),
+                          deleteIcon: const Icon(Icons.close, size: 16),
+                          onDeleted: () =>
+                              setState(() => _participants.remove(p)),
+                        ))
+                    .toList(),
+              ),
+            ],
             const SizedBox(height: 32),
 
             AppButton(label: 'Lưu lịch hẹn', isLoading: _isLoading, onPressed: _save),

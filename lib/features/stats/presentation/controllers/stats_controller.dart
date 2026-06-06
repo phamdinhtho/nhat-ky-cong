@@ -16,6 +16,11 @@ class StatsData with _$StatsData {
     required int lateDays,
     required int absentDays,
     @Default([]) List<DailyStats> dailyStats,
+    // comparison with previous period
+    @Default(Duration.zero) Duration prevTotalDuration,
+    @Default(0) int prevPresentDays,
+    @Default(0) int prevLateDays,
+    @Default(0) int prevAbsentDays,
   }) = _StatsData;
 
   const StatsData._();
@@ -25,6 +30,15 @@ class StatsData with _$StatsData {
     if (total == 0) return 0;
     return (presentDays + lateDays) / total * 100;
   }
+
+  double get prevAttendanceRate {
+    final total = prevPresentDays + prevLateDays + prevAbsentDays;
+    if (total == 0) return 0;
+    return (prevPresentDays + prevLateDays) / total * 100;
+  }
+
+  Duration get durationDelta => totalDuration - prevTotalDuration;
+  double get attendanceDelta => attendanceRate - prevAttendanceRate;
 }
 
 @freezed
@@ -60,30 +74,65 @@ class StatsController extends _$StatsController {
     final now = DateTime.now();
     final DateTime start;
     final DateTime end;
+    final DateTime prevStart;
+    final DateTime prevEnd;
 
     switch (period) {
       case StatsPeriod.week:
         start = AppDateUtils.startOfWeek(now);
         end = now;
+        prevStart = start.subtract(const Duration(days: 7));
+        prevEnd = start.subtract(const Duration(seconds: 1));
       case StatsPeriod.month:
         start = AppDateUtils.startOfMonth(now);
         end = now;
+        prevStart = DateTime(now.year, now.month - 1, 1);
+        prevEnd = start.subtract(const Duration(seconds: 1));
       case StatsPeriod.year:
         start = DateTime(now.year, 1, 1);
         end = now;
+        prevStart = DateTime(now.year - 1, 1, 1);
+        prevEnd = DateTime(now.year - 1, 12, 31, 23, 59, 59);
     }
 
     final result = await ref.read(attendanceRepositoryProvider).getAll();
     final all = result.fold((_) => <Attendance>[], (d) => d);
+
     final filtered = all
         .where((a) =>
             !a.checkInTime.isBefore(start) && !a.checkInTime.isAfter(end))
         .toList();
 
+    final prevFiltered = all
+        .where((a) =>
+            !a.checkInTime.isBefore(prevStart) &&
+            !a.checkInTime.isAfter(prevEnd))
+        .toList();
+
+    final (present, late, absent, total) = _aggregate(filtered);
+    final (prevPresent, prevLate, prevAbsent, prevTotal) =
+        _aggregate(prevFiltered);
+
+    final daily = _buildDailyStats(filtered, start, end);
+
+    return StatsData(
+      records: filtered,
+      totalDuration: total,
+      presentDays: present,
+      lateDays: late,
+      absentDays: absent,
+      dailyStats: daily,
+      prevTotalDuration: prevTotal,
+      prevPresentDays: prevPresent,
+      prevLateDays: prevLate,
+      prevAbsentDays: prevAbsent,
+    );
+  }
+
+  (int, int, int, Duration) _aggregate(List<Attendance> records) {
     int present = 0, late = 0, absent = 0;
     Duration total = Duration.zero;
-
-    for (final a in filtered) {
+    for (final a in records) {
       total += a.workingDuration;
       switch (a.status) {
         case AttendanceStatus.present:
@@ -96,17 +145,7 @@ class StatsController extends _$StatsController {
           present++;
       }
     }
-
-    final daily = _buildDailyStats(filtered, start, end);
-
-    return StatsData(
-      records: filtered,
-      totalDuration: total,
-      presentDays: present,
-      lateDays: late,
-      absentDays: absent,
-      dailyStats: daily,
-    );
+    return (present, late, absent, total);
   }
 
   List<DailyStats> _buildDailyStats(

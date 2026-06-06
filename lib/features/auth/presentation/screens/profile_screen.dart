@@ -99,6 +99,23 @@ class _ProfileView extends ConsumerWidget {
           onTap: () => _showAccountTypeDialog(context, ref, user.accountType),
         ),
 
+        // Timesheet (Phase 3)
+        ListTile(
+          leading: const Icon(Icons.table_chart_outlined),
+          title: const Text('Timesheet'),
+          subtitle: const Text('Theo dõi giờ làm theo dự án'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.timesheet),
+        ),
+
+        // Audit log (Phase 3)
+        ListTile(
+          leading: const Icon(Icons.history_outlined),
+          title: const Text('Nhật ký hoạt động'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.auditLog),
+        ),
+
         // Settings
         ListTile(
           leading: const Icon(Icons.settings_outlined),

@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../features/attendance/domain/entities/attendance.dart';
+import '../../features/timesheet/domain/entities/timesheet_entry.dart';
 import '../utils/date_utils.dart';
 
 class ReportService {
@@ -101,4 +102,96 @@ class ReportService {
               : const pw.TextStyle(fontSize: 9),
         ),
       );
+
+  // Phase 3 — Timesheet PDF for freelancers
+  Future<void> exportTimesheetPdf(
+    List<TimesheetEntry> entries,
+    String title,
+  ) async {
+    final pdf = pw.Document();
+
+    final byProject = <String, List<TimesheetEntry>>{};
+    for (final e in entries) {
+      byProject.putIfAbsent(e.projectName, () => []).add(e);
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        build: (ctx) => [
+          pw.Header(level: 0, child: pw.Text(title)),
+          pw.SizedBox(height: 8),
+          _buildTimesheetSummary(entries),
+          pw.SizedBox(height: 16),
+          ...byProject.entries.map((proj) => pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(proj.key,
+                      style: pw.TextStyle(
+                          fontWeight: pw.FontWeight.bold, fontSize: 11)),
+                  pw.SizedBox(height: 4),
+                  _buildTimesheetTable(proj.value),
+                  pw.SizedBox(height: 12),
+                ],
+              )),
+        ],
+      ),
+    );
+
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/timesheet.pdf');
+    await file.writeAsBytes(await pdf.save());
+    await Share.shareXFiles([XFile(file.path)], text: title);
+  }
+
+  pw.Widget _buildTimesheetSummary(List<TimesheetEntry> entries) {
+    final totalDuration =
+        entries.fold(Duration.zero, (s, e) => s + e.duration);
+    final totalEarnings = entries.fold(0.0, (s, e) => s + e.earnings);
+    final projects = entries.map((e) => e.projectName).toSet().length;
+
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(10),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey400),
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+      ),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
+        children: [
+          _summaryItem('Dự án', '$projects'),
+          _summaryItem(
+              'Tổng giờ', AppDateUtils.formatHoursMinutes(totalDuration)),
+          if (totalEarnings > 0)
+            _summaryItem(
+                'Thu nhập ước tính', '${totalEarnings.toStringAsFixed(0)} đ'),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _buildTimesheetTable(List<TimesheetEntry> entries) {
+    return pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey300),
+      children: [
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+          children: [
+            _cell('Ngày', bold: true),
+            _cell('Mô tả', bold: true),
+            _cell('Thời gian', bold: true),
+            _cell('Giờ/Rate', bold: true),
+          ],
+        ),
+        ...entries.map((e) => pw.TableRow(children: [
+              _cell(AppDateUtils.formatShortDate(e.date)),
+              _cell(e.description ?? '—'),
+              _cell(AppDateUtils.formatHoursMinutes(e.duration)),
+              _cell(e.hourlyRate != null
+                  ? '${e.hourlyRate!.toStringAsFixed(0)} đ/h'
+                  : '—'),
+            ])),
+      ],
+    );
+  }
 }

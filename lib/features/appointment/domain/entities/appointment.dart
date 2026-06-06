@@ -28,6 +28,9 @@ class Appointment with _$Appointment {
     int? reminderMinutes,
     String? colorHex,
     String? category,
+    // Phase 3: group appointment
+    @Default([]) List<String> participants,
+    String? organizerName,
   }) = _Appointment;
 
   const Appointment._();

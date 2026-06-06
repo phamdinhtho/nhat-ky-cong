@@ -6,7 +6,7 @@ part of 'stats_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$statsControllerHash() => r'cca6e430c7ba5fb5b530735607f45eed51efffaf';
+String _$statsControllerHash() => r'b441c82826be54f942599d58d4b6360994636e43';
 
 /// See also [StatsController].
 @ProviderFor(StatsController)

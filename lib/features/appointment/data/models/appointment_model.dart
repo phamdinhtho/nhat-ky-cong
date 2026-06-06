@@ -18,6 +18,8 @@ class AppointmentModel with _$AppointmentModel {
     @JsonKey(name: 'reminder_minutes') int? reminderMinutes,
     @JsonKey(name: 'color_hex') String? colorHex,
     String? category,
+    @Default([]) List<String> participants,
+    @JsonKey(name: 'organizer_name') String? organizerName,
   }) = _AppointmentModel;
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) =>
@@ -36,6 +38,8 @@ extension AppointmentModelMapper on AppointmentModel {
         reminderMinutes: reminderMinutes,
         colorHex: colorHex,
         category: category,
+        participants: participants,
+        organizerName: organizerName,
       );
 }
 
@@ -51,5 +55,7 @@ extension AppointmentToModel on Appointment {
         reminderMinutes: reminderMinutes,
         colorHex: colorHex,
         category: category,
+        participants: participants,
+        organizerName: organizerName,
       );
 }

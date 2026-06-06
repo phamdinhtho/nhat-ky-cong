@@ -25,7 +25,10 @@ mixin _$Appointment {
   bool get isLunarDate => throw _privateConstructorUsedError;
   int? get reminderMinutes => throw _privateConstructorUsedError;
   String? get colorHex => throw _privateConstructorUsedError;
-  String? get category => throw _privateConstructorUsedError;
+  String? get category =>
+      throw _privateConstructorUsedError; // Phase 3: group appointment
+  List<String> get participants => throw _privateConstructorUsedError;
+  String? get organizerName => throw _privateConstructorUsedError;
 
   /// Create a copy of Appointment
   /// with the given fields replaced by the non-null parameter values.
@@ -50,7 +53,9 @@ abstract class $AppointmentCopyWith<$Res> {
       bool isLunarDate,
       int? reminderMinutes,
       String? colorHex,
-      String? category});
+      String? category,
+      List<String> participants,
+      String? organizerName});
 }
 
 /// @nodoc
@@ -78,6 +83,8 @@ class _$AppointmentCopyWithImpl<$Res, $Val extends Appointment>
     Object? reminderMinutes = freezed,
     Object? colorHex = freezed,
     Object? category = freezed,
+    Object? participants = null,
+    Object? organizerName = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -120,6 +127,14 @@ class _$AppointmentCopyWithImpl<$Res, $Val extends Appointment>
           ? _value.category
           : category // ignore: cast_nullable_to_non_nullable
               as String?,
+      participants: null == participants
+          ? _value.participants
+          : participants // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      organizerName: freezed == organizerName
+          ? _value.organizerName
+          : organizerName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -142,7 +157,9 @@ abstract class _$$AppointmentImplCopyWith<$Res>
       bool isLunarDate,
       int? reminderMinutes,
       String? colorHex,
-      String? category});
+      String? category,
+      List<String> participants,
+      String? organizerName});
 }
 
 /// @nodoc
@@ -168,6 +185,8 @@ class __$$AppointmentImplCopyWithImpl<$Res>
     Object? reminderMinutes = freezed,
     Object? colorHex = freezed,
     Object? category = freezed,
+    Object? participants = null,
+    Object? organizerName = freezed,
   }) {
     return _then(_$AppointmentImpl(
       id: null == id
@@ -210,6 +229,14 @@ class __$$AppointmentImplCopyWithImpl<$Res>
           ? _value.category
           : category // ignore: cast_nullable_to_non_nullable
               as String?,
+      participants: null == participants
+          ? _value._participants
+          : participants // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      organizerName: freezed == organizerName
+          ? _value.organizerName
+          : organizerName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -227,8 +254,11 @@ class _$AppointmentImpl extends _Appointment {
       required this.isLunarDate,
       this.reminderMinutes,
       this.colorHex,
-      this.category})
-      : super._();
+      this.category,
+      final List<String> participants = const [],
+      this.organizerName})
+      : _participants = participants,
+        super._();
 
   @override
   final String id;
@@ -250,10 +280,23 @@ class _$AppointmentImpl extends _Appointment {
   final String? colorHex;
   @override
   final String? category;
+// Phase 3: group appointment
+  final List<String> _participants;
+// Phase 3: group appointment
+  @override
+  @JsonKey()
+  List<String> get participants {
+    if (_participants is EqualUnmodifiableListView) return _participants;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_participants);
+  }
+
+  @override
+  final String? organizerName;
 
   @override
   String toString() {
-    return 'Appointment(id: $id, title: $title, description: $description, startTime: $startTime, endTime: $endTime, recurrence: $recurrence, isLunarDate: $isLunarDate, reminderMinutes: $reminderMinutes, colorHex: $colorHex, category: $category)';
+    return 'Appointment(id: $id, title: $title, description: $description, startTime: $startTime, endTime: $endTime, recurrence: $recurrence, isLunarDate: $isLunarDate, reminderMinutes: $reminderMinutes, colorHex: $colorHex, category: $category, participants: $participants, organizerName: $organizerName)';
   }
 
   @override
@@ -277,7 +320,11 @@ class _$AppointmentImpl extends _Appointment {
             (identical(other.colorHex, colorHex) ||
                 other.colorHex == colorHex) &&
             (identical(other.category, category) ||
-                other.category == category));
+                other.category == category) &&
+            const DeepCollectionEquality()
+                .equals(other._participants, _participants) &&
+            (identical(other.organizerName, organizerName) ||
+                other.organizerName == organizerName));
   }
 
   @override
@@ -292,7 +339,9 @@ class _$AppointmentImpl extends _Appointment {
       isLunarDate,
       reminderMinutes,
       colorHex,
-      category);
+      category,
+      const DeepCollectionEquality().hash(_participants),
+      organizerName);
 
   /// Create a copy of Appointment
   /// with the given fields replaced by the non-null parameter values.
@@ -314,7 +363,9 @@ abstract class _Appointment extends Appointment {
       required final bool isLunarDate,
       final int? reminderMinutes,
       final String? colorHex,
-      final String? category}) = _$AppointmentImpl;
+      final String? category,
+      final List<String> participants,
+      final String? organizerName}) = _$AppointmentImpl;
   const _Appointment._() : super._();
 
   @override
@@ -336,7 +387,11 @@ abstract class _Appointment extends Appointment {
   @override
   String? get colorHex;
   @override
-  String? get category;
+  String? get category; // Phase 3: group appointment
+  @override
+  List<String> get participants;
+  @override
+  String? get organizerName;
 
   /// Create a copy of Appointment
   /// with the given fields replaced by the non-null parameter values.

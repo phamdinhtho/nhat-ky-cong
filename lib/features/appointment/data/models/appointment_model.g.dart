@@ -19,6 +19,11 @@ _$AppointmentModelImpl _$$AppointmentModelImplFromJson(
       reminderMinutes: (json['reminder_minutes'] as num?)?.toInt(),
       colorHex: json['color_hex'] as String?,
       category: json['category'] as String?,
+      participants: (json['participants'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+      organizerName: json['organizer_name'] as String?,
     );
 
 Map<String, dynamic> _$$AppointmentModelImplToJson(
@@ -34,4 +39,6 @@ Map<String, dynamic> _$$AppointmentModelImplToJson(
       'reminder_minutes': instance.reminderMinutes,
       'color_hex': instance.colorHex,
       'category': instance.category,
+      'participants': instance.participants,
+      'organizer_name': instance.organizerName,
     };

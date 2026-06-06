@@ -4,12 +4,14 @@ abstract final class AppDateUtils {
   static final _dayFormatter = DateFormat('EEEE, dd/MM/yyyy', 'vi_VN');
   static final _shortDayFormatter = DateFormat('dd/MM/yyyy');
   static final _timeFormatter = DateFormat('HH:mm');
+  static final _dateTimeFormatter = DateFormat('dd/MM HH:mm');
   static final _monthYearFormatter = DateFormat('MMMM yyyy', 'vi_VN');
   static final _dayOfWeekFormatter = DateFormat('EEE', 'vi_VN');
 
   static String formatFullDate(DateTime date) => _dayFormatter.format(date);
   static String formatShortDate(DateTime date) => _shortDayFormatter.format(date);
   static String formatTime(DateTime time) => _timeFormatter.format(time);
+  static String formatDateTime(DateTime dt) => _dateTimeFormatter.format(dt);
   static String formatMonthYear(DateTime date) => _monthYearFormatter.format(date);
   static String formatDayOfWeek(DateTime date) => _dayOfWeekFormatter.format(date);
 

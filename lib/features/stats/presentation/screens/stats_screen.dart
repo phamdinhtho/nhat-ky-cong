@@ -74,6 +74,11 @@ class _StatsBody extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
+          // Comparison banner
+          if (data.prevTotalDuration != Duration.zero)
+            _ComparisonBanner(data: data),
+          if (data.prevTotalDuration != Duration.zero)
+            const SizedBox(height: 12),
           // Summary cards row
           Row(
             children: [
@@ -344,4 +349,70 @@ class _Legend extends StatelessWidget {
           ],
         ),
       );
+}
+
+class _ComparisonBanner extends StatelessWidget {
+  const _ComparisonBanner({required this.data});
+
+  final StatsData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final durationDelta = data.durationDelta;
+    final attendanceDelta = data.attendanceDelta;
+    final isHoursUp = durationDelta.inMinutes >= 0;
+    final isAttendanceUp = attendanceDelta >= 0;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      color: colorScheme.surfaceContainerHighest,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            Icon(Icons.compare_arrows, size: 18, color: colorScheme.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Text('So với kỳ trước: ',
+                style: Theme.of(context).textTheme.bodySmall),
+            const Spacer(),
+            _DeltaChip(
+              label: AppDateUtils.formatHoursMinutes(
+                  durationDelta.isNegative ? -durationDelta : durationDelta),
+              isUp: isHoursUp,
+            ),
+            const SizedBox(width: 8),
+            _DeltaChip(
+              label: '${attendanceDelta.abs().toStringAsFixed(0)}%',
+              isUp: isAttendanceUp,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DeltaChip extends StatelessWidget {
+  const _DeltaChip({required this.label, required this.isUp});
+
+  final String label;
+  final bool isUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isUp ? AppColors.success : AppColors.error;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(isUp ? Icons.arrow_upward : Icons.arrow_downward,
+            size: 12, color: color),
+        Text(label,
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(color: color)),
+      ],
+    );
+  }
 }

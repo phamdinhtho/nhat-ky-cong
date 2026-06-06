@@ -35,6 +35,9 @@ mixin _$AppointmentModel {
   @JsonKey(name: 'color_hex')
   String? get colorHex => throw _privateConstructorUsedError;
   String? get category => throw _privateConstructorUsedError;
+  List<String> get participants => throw _privateConstructorUsedError;
+  @JsonKey(name: 'organizer_name')
+  String? get organizerName => throw _privateConstructorUsedError;
 
   /// Serializes this AppointmentModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -62,7 +65,9 @@ abstract class $AppointmentModelCopyWith<$Res> {
       @JsonKey(name: 'is_lunar_date') bool isLunarDate,
       @JsonKey(name: 'reminder_minutes') int? reminderMinutes,
       @JsonKey(name: 'color_hex') String? colorHex,
-      String? category});
+      String? category,
+      List<String> participants,
+      @JsonKey(name: 'organizer_name') String? organizerName});
 }
 
 /// @nodoc
@@ -90,6 +95,8 @@ class _$AppointmentModelCopyWithImpl<$Res, $Val extends AppointmentModel>
     Object? reminderMinutes = freezed,
     Object? colorHex = freezed,
     Object? category = freezed,
+    Object? participants = null,
+    Object? organizerName = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -132,6 +139,14 @@ class _$AppointmentModelCopyWithImpl<$Res, $Val extends AppointmentModel>
           ? _value.category
           : category // ignore: cast_nullable_to_non_nullable
               as String?,
+      participants: null == participants
+          ? _value.participants
+          : participants // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      organizerName: freezed == organizerName
+          ? _value.organizerName
+          : organizerName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -154,7 +169,9 @@ abstract class _$$AppointmentModelImplCopyWith<$Res>
       @JsonKey(name: 'is_lunar_date') bool isLunarDate,
       @JsonKey(name: 'reminder_minutes') int? reminderMinutes,
       @JsonKey(name: 'color_hex') String? colorHex,
-      String? category});
+      String? category,
+      List<String> participants,
+      @JsonKey(name: 'organizer_name') String? organizerName});
 }
 
 /// @nodoc
@@ -180,6 +197,8 @@ class __$$AppointmentModelImplCopyWithImpl<$Res>
     Object? reminderMinutes = freezed,
     Object? colorHex = freezed,
     Object? category = freezed,
+    Object? participants = null,
+    Object? organizerName = freezed,
   }) {
     return _then(_$AppointmentModelImpl(
       id: null == id
@@ -222,6 +241,14 @@ class __$$AppointmentModelImplCopyWithImpl<$Res>
           ? _value.category
           : category // ignore: cast_nullable_to_non_nullable
               as String?,
+      participants: null == participants
+          ? _value._participants
+          : participants // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      organizerName: freezed == organizerName
+          ? _value.organizerName
+          : organizerName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -239,7 +266,10 @@ class _$AppointmentModelImpl implements _AppointmentModel {
       @JsonKey(name: 'is_lunar_date') this.isLunarDate = false,
       @JsonKey(name: 'reminder_minutes') this.reminderMinutes,
       @JsonKey(name: 'color_hex') this.colorHex,
-      this.category});
+      this.category,
+      final List<String> participants = const [],
+      @JsonKey(name: 'organizer_name') this.organizerName})
+      : _participants = participants;
 
   factory _$AppointmentModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$AppointmentModelImplFromJson(json);
@@ -270,10 +300,22 @@ class _$AppointmentModelImpl implements _AppointmentModel {
   final String? colorHex;
   @override
   final String? category;
+  final List<String> _participants;
+  @override
+  @JsonKey()
+  List<String> get participants {
+    if (_participants is EqualUnmodifiableListView) return _participants;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_participants);
+  }
+
+  @override
+  @JsonKey(name: 'organizer_name')
+  final String? organizerName;
 
   @override
   String toString() {
-    return 'AppointmentModel(id: $id, title: $title, description: $description, startTime: $startTime, endTime: $endTime, recurrence: $recurrence, isLunarDate: $isLunarDate, reminderMinutes: $reminderMinutes, colorHex: $colorHex, category: $category)';
+    return 'AppointmentModel(id: $id, title: $title, description: $description, startTime: $startTime, endTime: $endTime, recurrence: $recurrence, isLunarDate: $isLunarDate, reminderMinutes: $reminderMinutes, colorHex: $colorHex, category: $category, participants: $participants, organizerName: $organizerName)';
   }
 
   @override
@@ -297,7 +339,11 @@ class _$AppointmentModelImpl implements _AppointmentModel {
             (identical(other.colorHex, colorHex) ||
                 other.colorHex == colorHex) &&
             (identical(other.category, category) ||
-                other.category == category));
+                other.category == category) &&
+            const DeepCollectionEquality()
+                .equals(other._participants, _participants) &&
+            (identical(other.organizerName, organizerName) ||
+                other.organizerName == organizerName));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -313,7 +359,9 @@ class _$AppointmentModelImpl implements _AppointmentModel {
       isLunarDate,
       reminderMinutes,
       colorHex,
-      category);
+      category,
+      const DeepCollectionEquality().hash(_participants),
+      organizerName);
 
   /// Create a copy of AppointmentModel
   /// with the given fields replaced by the non-null parameter values.
@@ -334,16 +382,19 @@ class _$AppointmentModelImpl implements _AppointmentModel {
 
 abstract class _AppointmentModel implements AppointmentModel {
   const factory _AppointmentModel(
-      {required final String id,
-      required final String title,
-      final String? description,
-      @JsonKey(name: 'start_time') required final String startTime,
-      @JsonKey(name: 'end_time') final String? endTime,
-      final String recurrence,
-      @JsonKey(name: 'is_lunar_date') final bool isLunarDate,
-      @JsonKey(name: 'reminder_minutes') final int? reminderMinutes,
-      @JsonKey(name: 'color_hex') final String? colorHex,
-      final String? category}) = _$AppointmentModelImpl;
+          {required final String id,
+          required final String title,
+          final String? description,
+          @JsonKey(name: 'start_time') required final String startTime,
+          @JsonKey(name: 'end_time') final String? endTime,
+          final String recurrence,
+          @JsonKey(name: 'is_lunar_date') final bool isLunarDate,
+          @JsonKey(name: 'reminder_minutes') final int? reminderMinutes,
+          @JsonKey(name: 'color_hex') final String? colorHex,
+          final String? category,
+          final List<String> participants,
+          @JsonKey(name: 'organizer_name') final String? organizerName}) =
+      _$AppointmentModelImpl;
 
   factory _AppointmentModel.fromJson(Map<String, dynamic> json) =
       _$AppointmentModelImpl.fromJson;
@@ -373,6 +424,11 @@ abstract class _AppointmentModel implements AppointmentModel {
   String? get colorHex;
   @override
   String? get category;
+  @override
+  List<String> get participants;
+  @override
+  @JsonKey(name: 'organizer_name')
+  String? get organizerName;
 
   /// Create a copy of AppointmentModel
   /// with the given fields replaced by the non-null parameter values.
