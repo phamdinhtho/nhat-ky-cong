@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter run*)",
+      "Bash(flutter build*)",
+      "Bash(flutter test*)",
+      "Bash(flutter pub get)",
+      "Bash(flutter pub upgrade*)",
+      "Bash(flutter clean)",
+      "Bash(flutter doctor*)",
+      "Bash(dart analyze*)",
+      "Bash(dart format*)",
+      "Bash(dart run build_runner build*)",
+      "Bash(dart run build_runner watch*)",
+      "Bash(dart run build_runner clean)",
+      "Bash(dart fix --apply)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git checkout*)",
+      "Bash(git branch*)",
+      "Bash(git pull*)",
+      "Bash(git stash*)"
+    ],
+    "deny": [
+      "Bash(flutter pub publish*)",
+      "Bash(rm -rf*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(rm *.g.dart)",
+      "Bash(rm *.freezed.dart)",
+      "Bash(del *.g.dart)",
+      "Bash(del *.freezed.dart)"
+    ]
+  },
+  "env": {
+    "FLUTTER_ROOT": "${FLUTTER_ROOT}"
+  }
+}
