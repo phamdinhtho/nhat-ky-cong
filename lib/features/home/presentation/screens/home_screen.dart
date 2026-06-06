@@ -4,6 +4,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../attendance/presentation/screens/attendance_screen.dart';
 import '../../../calendar/presentation/screens/calendar_screen.dart';
 import '../../../appointment/presentation/screens/appointment_list_screen.dart';
+import '../../../stats/presentation/screens/stats_screen.dart';
+import '../../../auth/presentation/screens/profile_screen.dart';
 
 part 'home_screen.g.dart';
 
@@ -18,13 +20,14 @@ class HomeTabController extends _$HomeTabController {
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, this.child});
 
-  // child from ShellRoute — ignored; we use IndexedStack for tabs
   final Widget? child;
 
-  static const _tabs = [
+  static const _tabs = <Widget>[
     AttendanceScreen(),
     CalendarScreen(),
     AppointmentListScreen(),
+    StatsScreen(),
+    ProfileScreen(),
   ];
 
   @override
@@ -55,6 +58,16 @@ class HomeScreen extends ConsumerWidget {
             icon: Icon(Icons.event_note_outlined),
             selectedIcon: Icon(Icons.event_note),
             label: 'Lịch hẹn',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
+            label: 'Thống kê',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Hồ sơ',
           ),
         ],
       ),

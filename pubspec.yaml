@@ -40,6 +40,32 @@ dependencies:
   # Local notifications
   flutter_local_notifications: ^17.2.4
 
+  # Charts (statistics screen)
+  fl_chart: ^0.68.0
+
+  # GPS / Location
+  geolocator: ^13.0.2
+
+  # QR Code display & scan
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.2.3
+
+  # PDF export
+  pdf: ^3.11.1
+  printing: ^5.13.1
+
+  # Share / Open file
+  share_plus: ^10.1.3
+
+  # Permission handling
+  permission_handler: ^11.3.1
+
+  # Timezone (required by flutter_local_notifications)
+  timezone: ^0.9.4
+
+  # Path provider (temp directory for exports)
+  path_provider: ^2.1.4
+
   # Google Sign-In (Phase 1 stub - cần config platform)
   # google_sign_in: ^6.2.2
 

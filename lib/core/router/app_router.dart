@@ -7,6 +7,8 @@ import '../../features/auth/presentation/screens/account_type_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/attendance/presentation/screens/attendance_history_screen.dart';
 import '../../features/appointment/presentation/screens/appointment_form_screen.dart';
+import '../../features/leave/presentation/screens/leave_screen.dart';
+import '../../features/shift/presentation/screens/shift_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -18,6 +20,8 @@ abstract final class AppRoutes {
   static const attendanceHistory = '/attendance/history';
   static const appointmentNew = '/appointment/new';
   static const appointmentEdit = '/appointment/:id';
+  static const leave = '/leave';
+  static const shift = '/shift';
 }
 
 @Riverpod(keepAlive: true)
@@ -44,14 +48,12 @@ GoRouter appRouter(AppRouterRef ref) {
           GoRoute(
             path: AppRoutes.home,
             builder: (_, __) => const SizedBox.shrink(),
-            routes: [
-              GoRoute(
-                path: 'attendance/history',
-                builder: (_, __) => const AttendanceHistoryScreen(),
-              ),
-            ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.attendanceHistory,
+        builder: (_, __) => const AttendanceHistoryScreen(),
       ),
       GoRoute(
         path: AppRoutes.appointmentNew,
@@ -62,6 +64,14 @@ GoRouter appRouter(AppRouterRef ref) {
         builder: (context, state) => AppointmentFormScreen(
           appointmentId: state.pathParameters['id'],
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.leave,
+        builder: (_, __) => const LeaveScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.shift,
+        builder: (_, __) => const ShiftScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

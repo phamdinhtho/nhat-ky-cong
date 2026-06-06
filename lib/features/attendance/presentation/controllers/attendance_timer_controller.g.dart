@@ -7,7 +7,7 @@ part of 'attendance_timer_controller.dart';
 // **************************************************************************
 
 String _$attendanceTimerControllerHash() =>
-    r'688962bcc62aa6a154775e08e510ec40f899cfcc';
+    r'573fc9c67ee37237626492198decdd82d6074aad';
 
 /// See also [AttendanceTimerController].
 @ProviderFor(AttendanceTimerController)

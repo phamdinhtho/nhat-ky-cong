@@ -7,7 +7,7 @@ part of 'appointment_controller.dart';
 // **************************************************************************
 
 String _$appointmentControllerHash() =>
-    r'ccafcaa25d64abe6b14142ccacacd0c06119aa57';
+    r'f0b7ae462a679f37ceee87305f31d3b9d98704fc';
 
 /// See also [AppointmentController].
 @ProviderFor(AppointmentController)
