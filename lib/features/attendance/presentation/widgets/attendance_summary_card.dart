@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../domain/entities/attendance.dart';
 
@@ -15,43 +16,76 @@ class AttendanceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: _StatItem(
-                label: 'Hôm nay',
-                value: todayAttendance != null
-                    ? AppDateUtils.formatHoursMinutes(todayAttendance!.workingDuration)
-                    : '--',
-                icon: Icons.today_outlined,
-                color: colorScheme.primary,
-              ),
-            ),
-            Container(width: 1, height: 48, color: colorScheme.outlineVariant),
-            Expanded(
-              child: _StatItem(
-                label: 'Tuần này',
-                value: AppDateUtils.formatHoursMinutes(weekTotal),
-                icon: Icons.calendar_view_week_outlined,
-                color: colorScheme.secondary,
-              ),
-            ),
-            Container(width: 1, height: 48, color: colorScheme.outlineVariant),
-            Expanded(
-              child: _StatItem(
-                label: 'Trạng thái',
-                value: todayAttendance?.status.label ?? 'Chưa vào',
-                icon: Icons.circle,
-                color: _statusColor(todayAttendance?.status),
-              ),
-            ),
-          ],
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.cardRadius,
+        color: isDark ? AppColors.darkSurface : AppColors.surface,
+        border: Border.all(
+          color: isDark ? AppColors.darkOutline : AppColors.outlineVariant,
         ),
+      ),
+      child: Column(
+        children: [
+          // Row 1
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StatCell(
+                    label: 'Hôm nay',
+                    value: todayAttendance != null
+                        ? AppDateUtils.formatHoursMinutes(
+                            todayAttendance!.workingDuration)
+                        : '--',
+                    icon: Icons.today_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                _VertDivider(),
+                Expanded(
+                  child: _StatCell(
+                    label: 'Tuần này',
+                    value: AppDateUtils.formatHoursMinutes(weekTotal),
+                    icon: Icons.calendar_view_week_outlined,
+                    color: AppColors.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(
+            height: 1,
+            color: isDark ? AppColors.darkOutline : AppColors.outlineVariant,
+          ),
+          // Row 2
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StatCell(
+                    label: 'Trạng thái',
+                    value: todayAttendance?.status.label ?? 'Chưa vào',
+                    icon: Icons.circle,
+                    color: _statusColor(todayAttendance?.status),
+                  ),
+                ),
+                _VertDivider(),
+                Expanded(
+                  child: _StatCell(
+                    label: 'Ca làm việc',
+                    value: todayAttendance?.checkInTime != null
+                        ? AppDateUtils.formatTime(todayAttendance!.checkInTime)
+                        : '--:--',
+                    icon: Icons.login_rounded,
+                    color: AppColors.info,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -61,12 +95,23 @@ class AttendanceSummaryCard extends StatelessWidget {
         AttendanceStatus.late => AppColors.late,
         AttendanceStatus.absent => AppColors.absent,
         AttendanceStatus.halfDay => AppColors.halfDay,
-        null => Colors.grey,
+        null => AppColors.onSurfaceVariant,
       };
 }
 
-class _StatItem extends StatelessWidget {
-  const _StatItem({
+class _VertDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return VerticalDivider(
+      width: 1,
+      color: isDark ? AppColors.darkOutline : AppColors.outlineVariant,
+    );
+  }
+}
+
+class _StatCell extends StatelessWidget {
+  const _StatCell({
     required this.label,
     required this.value,
     required this.icon,
@@ -80,19 +125,47 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleSmall),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

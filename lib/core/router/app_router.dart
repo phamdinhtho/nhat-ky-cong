@@ -6,6 +6,7 @@ import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/account_type_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/attendance/presentation/screens/attendance_history_screen.dart';
+import '../../features/appointment/presentation/screens/appointment_list_screen.dart';
 import '../../features/appointment/presentation/screens/appointment_form_screen.dart';
 import '../../features/leave/presentation/screens/leave_screen.dart';
 import '../../features/shift/presentation/screens/shift_screen.dart';
@@ -19,11 +20,19 @@ abstract final class AppRoutes {
   static const onboarding = '/onboarding';
   static const accountType = '/account-type';
   static const home = '/home';
+
+  // Tab 0 — Chấm công
   static const attendanceHistory = '/attendance/history';
+
+  // Tab 1 — Lịch (bao gồm lịch hẹn, truy cập qua FAB / calendar cell)
+  static const appointments = '/appointments';
   static const appointmentNew = '/appointment/new';
   static const appointmentEdit = '/appointment/:id';
+
+  // Tab 2 — Thống kê & các màn hình Phase 2
   static const leave = '/leave';
   static const shift = '/shift';
+
   // Phase 3
   static const timesheet = '/timesheet';
   static const auditLog = '/audit-log';
@@ -35,6 +44,7 @@ GoRouter appRouter(AppRouterRef ref) {
     initialLocation: AppRoutes.splash,
     debugLogDiagnostics: false,
     routes: [
+      // ── Auth flow ────────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.splash,
         builder: (_, __) => const SplashScreen(),
@@ -47,6 +57,8 @@ GoRouter appRouter(AppRouterRef ref) {
         path: AppRoutes.accountType,
         builder: (_, __) => const AccountTypeScreen(),
       ),
+
+      // ── Home shell (4 tabs — IndexedStack trong HomeScreen) ──────────────
       ShellRoute(
         builder: (_, __, child) => HomeScreen(child: child),
         routes: [
@@ -56,9 +68,17 @@ GoRouter appRouter(AppRouterRef ref) {
           ),
         ],
       ),
+
+      // ── Tab 0: Chấm công ─────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.attendanceHistory,
         builder: (_, __) => const AttendanceHistoryScreen(),
+      ),
+
+      // ── Tab 1: Lịch & Lịch hẹn ──────────────────────────────────────────
+      GoRoute(
+        path: AppRoutes.appointments,
+        builder: (_, __) => const AppointmentListScreen(),
       ),
       GoRoute(
         path: AppRoutes.appointmentNew,
@@ -70,6 +90,8 @@ GoRouter appRouter(AppRouterRef ref) {
           appointmentId: state.pathParameters['id'],
         ),
       ),
+
+      // ── Tab 2: Thống kê — Phase 2 screens ───────────────────────────────
       GoRoute(
         path: AppRoutes.leave,
         builder: (_, __) => const LeaveScreen(),
@@ -78,6 +100,8 @@ GoRouter appRouter(AppRouterRef ref) {
         path: AppRoutes.shift,
         builder: (_, __) => const ShiftScreen(),
       ),
+
+      // ── Phase 3 ──────────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.timesheet,
         builder: (_, __) => const TimesheetScreen(),
@@ -88,7 +112,12 @@ GoRouter appRouter(AppRouterRef ref) {
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text('Trang không tồn tại: ${state.error}')),
+      body: Center(
+        child: Text(
+          'Trang không tồn tại: ${state.error}',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
     ),
   );
 }

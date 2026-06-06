@@ -42,63 +42,79 @@
 lib/
 ├── core/
 │   ├── network/
-│   │   ├── dio_client.dart          # DioClient với interceptors
+│   │   ├── dio_client.dart              # DioClient với interceptors
+│   │   ├── error_mapper.dart            # DioException → AppException
 │   │   └── interceptors/
-│   │       ├── auth_interceptor.dart
-│   │       ├── logging_interceptor.dart
-│   │       └── retry_interceptor.dart
+│   │       ├── auth_interceptor.dart    # JWT attach + refresh
+│   │       └── logging_interceptor.dart
 │   ├── error/
-│   │   ├── failure.dart             # sealed class Failure
-│   │   └── app_exception.dart       # AppException hierarchy
+│   │   ├── failure.dart                 # sealed class Failure (freezed)
+│   │   └── app_exception.dart           # AppException hierarchy
 │   ├── router/
-│   │   └── app_router.dart          # GoRouter config
+│   │   └── app_router.dart              # GoRouter + ShellRoute
 │   ├── theme/
-│   │   ├── app_theme.dart
-│   │   ├── app_colors.dart
-│   │   └── app_text_styles.dart
+│   │   ├── app_colors.dart              # Palette Indigo × Amber + dark surfaces
+│   │   ├── app_theme.dart               # light/dark ThemeData (Be Vietnam Pro)
+│   │   ├── app_spacing.dart             # Spacing tokens (4dp grid) + AppRadius + AppShadow
+│   │   └── app_text_styles.dart         # Custom styles ngoài M3 scale
+│   ├── services/
+│   │   ├── notification_service.dart
+│   │   └── location_service.dart
 │   └── utils/
 │       ├── date_utils.dart
-│       └── validators.dart
+│       └── lunar_utils.dart
 │
 ├── shared/
 │   ├── widgets/
-│   │   ├── app_button.dart
+│   │   ├── app_button.dart              # Filled / Outlined / Ghost / Destructive
 │   │   ├── app_text_field.dart
 │   │   ├── app_dialog.dart
+│   │   ├── app_chip.dart                # Filter / choice chip M3
+│   │   ├── stat_card.dart               # Hero number + label + trend
+│   │   ├── time_entry_card.dart         # Left color bar + project + duration
+│   │   ├── lunar_date_badge.dart        # "☽ Mùng 10 tháng 5" amber style
+│   │   ├── section_header.dart          # Title + optional "Xem tất cả"
+│   │   ├── skeleton_loader.dart         # Shimmer placeholder
 │   │   ├── loading_view.dart
 │   │   ├── error_view.dart
 │   │   └── empty_view.dart
 │   └── extensions/
 │       ├── context_extensions.dart
-│       ├── string_extensions.dart
 │       └── datetime_extensions.dart
 │
 ├── features/
-│   ├── attendance/                  # Chấm công
+│   ├── home/                            # Dashboard shell + bottom nav
+│   │   └── presentation/screens/home_screen.dart
+│   ├── attendance/                      # Chấm công (Phase 1 MVP)
 │   │   ├── presentation/
 │   │   │   ├── screens/
+│   │   │   │   ├── attendance_screen.dart
+│   │   │   │   └── attendance_history_screen.dart
 │   │   │   ├── widgets/
+│   │   │   │   ├── check_in_button.dart
+│   │   │   │   └── attendance_summary_card.dart
 │   │   │   └── controllers/
-│   │   ├── domain/
-│   │   │   ├── entities/
-│   │   │   ├── repositories/
-│   │   │   └── usecases/
-│   │   ├── data/
-│   │   │   ├── models/
-│   │   │   ├── datasources/
-│   │   │   └── repositories/
+│   │   ├── domain/ …
+│   │   ├── data/ …
 │   │   └── attendance.dart
-│   │
-│   ├── appointment/                 # Lịch hẹn
-│   │   └── ... (cấu trúc tương tự)
-│   │
-│   ├── reminder/                    # Nhắc việc
-│   │   └── ... (cấu trúc tương tự)
-│   │
-│   └── auth/                        # Xác thực
-│       └── ... (cấu trúc tương tự)
+│   ├── calendar/                        # Lịch âm dương (Phase 1 MVP)
+│   │   └── …
+│   ├── appointment/                     # Lịch hẹn (Phase 1 MVP)
+│   │   └── …
+│   ├── auth/                            # Xác thực
+│   │   └── …
+│   ├── stats/                           # Thống kê (Phase 1)
+│   │   └── …
+│   ├── leave/                           # Nghỉ phép (Phase 2)
+│   │   └── …
+│   ├── shift/                           # Ca làm việc (Phase 2)
+│   │   └── …
+│   ├── timesheet/                       # Timesheet (Phase 3)
+│   │   └── …
+│   └── audit/                           # Audit log (Phase 3)
+│       └── …
 │
-└── main.dart                        # ProviderScope + app bootstrap
+└── main.dart                            # ProviderScope + app bootstrap
 ```
 
 ---
@@ -140,38 +156,56 @@ AttendanceScreen rebuild → hiển thị kết quả
 
 ## 4. Route Tree (go_router)
 
+> **Navigation shell:** 4 tabs — `NavigationBar` M3, `ShellRoute` giữ state mỗi tab.
+
 ```
-/ (root)
-├── /auth
-│   ├── /login
-│   └── /register
+/ (root → splash)
 │
-├── /home (shell route — bottom nav)
-│   ├── /attendance
-│   │   └── /attendance/history
-│   ├── /appointment
-│   │   ├── /appointment/new
-│   │   └── /appointment/:id
-│   └── /reminder
-│       ├── /reminder/new
-│       └── /reminder/:id
+├── /onboarding
+├── /account-type
 │
-└── /profile
-    └── /profile/settings
+└── /home  ◀─ ShellRoute (AppShell — 4 tab NavigationBar)
+    │
+    ├── Tab 0  /attendance          # Chấm công
+    │          /attendance/history
+    │
+    ├── Tab 1  /calendar            # Lịch âm dương
+    │          /appointment/new     # FAB trong Calendar tab
+    │          /appointment/:id
+    │
+    ├── Tab 2  /stats               # Thống kê
+    │          /leave               # từ stats hoặc profile
+    │          /shift
+    │          /timesheet
+    │
+    └── Tab 3  /profile             # Hồ sơ & Cài đặt
+               /profile/settings
+               /audit-log
 ```
+
+**Nguyên tắc navigation:**
+- Tab 1 (Lịch) bao gồm cả Lịch hẹn — dùng FAB hoặc sub-tab, không tạo tab riêng
+- Tab 2 (Thống kê) = hub truy cập báo cáo, nghỉ phép, ca làm
+- Không dùng drawer / hamburger menu cho primary navigation
+- `push` cho detail screens; `go` cho tab switching
 
 ---
 
 ## 5. Feature Areas → Folder Mapping
 
-| Feature area | Folder | Mô tả |
-|---|---|---|
-| Chấm công | `features/attendance/` | Check-in/out, lịch sử, thống kê |
-| Lịch hẹn | `features/appointment/` | Tạo, xem, huỷ lịch hẹn |
-| Nhắc việc | `features/reminder/` | Task, notification, deadline |
-| Xác thực | `features/auth/` | Login, token refresh, logout |
-| Cốt lõi | `core/` | Network, router, theme, error |
-| Dùng chung | `shared/` | Widgets, extensions |
+| Feature area | Folder | Phase | Nav tab |
+|---|---|---|---|
+| Chấm công | `features/attendance/` | MVP | Tab 0 |
+| Lich am duong | `features/calendar/` | MVP | Tab 1 |
+| Lich hen | `features/appointment/` | MVP | Tab 1 (trong Calendar) |
+| Thong ke | `features/stats/` | MVP | Tab 2 |
+| Ho so / Settings | `features/auth/` + `features/settings/` | MVP | Tab 3 |
+| Nghi phep | `features/leave/` | Phase 2 | Tab 2 |
+| Ca lam viec | `features/shift/` | Phase 2 | Tab 2 |
+| Timesheet | `features/timesheet/` | Phase 3 | Tab 2 |
+| Audit log | `features/audit/` | Phase 3 | Tab 3 |
+| Core | `core/` | — | — |
+| Shared | `shared/` | — | — |
 
 ---
 

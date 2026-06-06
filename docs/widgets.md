@@ -2,12 +2,15 @@
 
 ## Rules chung
 
-1. Widget **không gọi repository** — không import bất kỳ gì từ `data/` hay `domain/repositories/`.
-2. Widget **không chứa business logic** — logic nằm trong Controller/Notifier.
-3. Mọi shared widget **phải có widget test**.
-4. Màu/typography lấy từ `Theme.of(context)` — không hardcode.
-5. `const` constructor ở mọi nơi có thể.
-6. Tap target tối thiểu **48×48 dp**.
+1. Widget **khong goi repository** — khong import bat ky gi tu `data/` hay `domain/repositories/`.
+2. Widget **khong chua business logic** — logic nam trong Controller/Notifier.
+3. Moi shared widget **phai co widget test**.
+4. Mau/typography lay tu `Theme.of(context)` hoac `AppColors` / `AppTextStyles` — khong hardcode.
+5. `const` constructor o moi noi co the.
+6. Tap target toi thieu **48×48 dp** (button height chuan: **52dp**).
+7. Spacing dung `AppSpacing.*` — khong hardcode so dp.
+8. Border radius dung `AppRadius.*` — khong hardcode so dp.
+9. Animation dung `flutter_animate` — khong viet `AnimationController` thu cong tru khi can thiet.
 
 ---
 
@@ -367,17 +370,126 @@ class EmptyView extends StatelessWidget {
 ## Theme Usage
 
 ```dart
-// ĐÚNG
-final colorScheme = Theme.of(context).colorScheme;
-final textTheme = Theme.of(context).textTheme;
+// DUNG — lay tu colorScheme / textTheme / AppSpacing / AppRadius
+final cs = Theme.of(context).colorScheme;
+final tt = Theme.of(context).textTheme;
 
-Container(color: colorScheme.surface)
-Text('Hello', style: textTheme.titleLarge)
+Container(color: cs.surface)
+Text('Tieu de', style: tt.titleMedium)
+Padding(padding: const EdgeInsets.all(AppSpacing.md))
+ClipRRect(borderRadius: AppRadius.cardRadius)
 
-// SAI — không hardcode
+// Mau dac biet (lunar, status) — dung AppColors
+Text(lunarStr, style: AppTextStyles.lunarDate(isDark: cs.brightness == Brightness.dark))
+Container(color: AppColors.present)
+
+// SAI — khong hardcode
 Container(color: const Color(0xFF1E1E1E))
-Text('Hello', style: const TextStyle(fontSize: 20, color: Colors.black))
+Text('...', style: const TextStyle(fontSize: 20, color: Colors.black))
+SizedBox(height: 16)  // dung AppSpacing.md thay vi literal
+BorderRadius.circular(12)  // dung AppRadius.cardRadius thay vi literal
 ```
+
+---
+
+## Component Inventory
+
+### Shared widgets (`lib/shared/widgets/`)
+
+| Widget | File | Status | Mô tả |
+|---|---|---|---|
+| `AppButton` | `app_button.dart` | ✅ Done | Filled / Outlined / Ghost / Destructive, height 52dp |
+| `AppTextField` | `app_text_field.dart` | ✅ Done | Input with label, error, suffix |
+| `AppDialog` | `app_dialog.dart` | ✅ Done | Confirm dialog với static `show()` |
+| `LoadingView` | `loading_view.dart` | ✅ Done | Full-screen loading spinner + optional message |
+| `ErrorView` | `error_view.dart` | ✅ Done | Error icon + message + retry |
+| `EmptyView` | `empty_view.dart` | ✅ Done | Empty state icon + optional CTA |
+| `StatCard` | `stat_card.dart` | ✅ Done | Hero number + label + trend badge, optional `onTap` |
+| `TimeEntryCard` | `time_entry_card.dart` | ✅ Done | Left color bar + project + duration + `AttendanceChip` |
+| `LunarDateBadge` | `lunar_date_badge.dart` | ✅ Done | Amber badge "☽ Mùng 10 tháng Năm"; `compact` variant |
+| `LunarDateInline` | `lunar_date_badge.dart` | ✅ Done | Inline text không border, nhúng vào câu |
+| `SectionHeader` | `section_header.dart` | ✅ Done | Title + optional "Xem tất cả" link |
+| `AppFilterChip` | `app_chip.dart` | ✅ Done | Multi-select filter chip M3 |
+| `AppChoiceChip` | `app_chip.dart` | ✅ Done | Single-select choice chip M3 |
+| `AppLabelChip` | `app_chip.dart` | ✅ Done | Read-only label chip, không interaction |
+| `SkeletonLoader` | `skeleton_loader.dart` | ✅ Done | InheritedWidget animation scope |
+| `SkeletonBox` | `skeleton_loader.dart` | ✅ Done | Placeholder box/circle với shimmer |
+| `TimeEntryCardSkeleton` | `skeleton_loader.dart` | ✅ Done | Preset skeleton cho TimeEntryCard |
+| `StatCardSkeleton` | `skeleton_loader.dart` | ✅ Done | Preset skeleton cho StatCard |
+| `AttendanceChip` | `attendance_chip.dart` | ✅ Done | Status chip present/late/absent/halfDay; `large` variant |
+
+### Feature widgets
+
+| Widget | File | Status | Mô tả |
+|---|---|---|---|
+| `CheckInButton` | `attendance/presentation/widgets/check_in_button.dart` | ✅ Done | Circle button scale + pulse ring animation |
+| `AttendanceSummaryCard` | `attendance/presentation/widgets/attendance_summary_card.dart` | ✅ Done | 2×2 grid stats (hôm nay / tuần / trạng thái / giờ vào) |
+
+---
+
+## Quy tắc Animation (Phase 5)
+
+### Entrance — dùng flutter_animate
+
+```dart
+import 'package:flutter_animate/flutter_animate.dart';
+
+// Đơn lẻ: fade + slide
+SomeWidget().animate().fadeIn(duration: 250.ms).slideY(begin: 0.04, end: 0)
+
+// Stagger trong ListView
+itemBuilder: (_, i) => ItemCard(item)
+    .animate(delay: (40 * i.clamp(0, 12)).ms)
+    .fadeIn(duration: 220.ms)
+    .slideY(begin: 0.05, end: 0, curve: Curves.easeOut)
+
+// Stagger sections trong Column (0 / 80 / 160 / 240ms)
+HeroCard().animate().fadeIn(duration: 300.ms).slideY(begin: 0.04, end: 0),
+Button().animate(delay: 80.ms).fadeIn(duration: 260.ms).slideY(begin: 0.04, end: 0),
+StatsCard().animate(delay: 160.ms).fadeIn(duration: 260.ms).slideY(begin: 0.04, end: 0),
+```
+
+### State transition — dùng AnimatedSwitcher
+
+```dart
+// Hero card chuyển trạng thái (ví dụ: checked-in / not checked-in)
+AnimatedSwitcher(
+  duration: const Duration(milliseconds: 380),
+  transitionBuilder: (child, animation) => FadeTransition(
+    opacity: animation,
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 0.94, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: Curves.easeOut),
+      ),
+      child: child,
+    ),
+  ),
+  child: HeroCard(key: ValueKey(stateKey), ...),
+)
+// QUAN TRỌNG: child phải có key khác nhau khi state thay đổi
+```
+
+### Success feedback — AnimationController + didUpdateWidget
+
+```dart
+// Dùng khi cần animation một lần sau action (ví dụ: check-in success pulse ring)
+@override
+void didUpdateWidget(MyWidget old) {
+  super.didUpdateWidget(old);
+  if (!old.isSuccess && widget.isSuccess) {
+    _pulseCtrl.forward(); // phát 1 lần duy nhất
+  }
+}
+```
+
+### Thời gian chuẩn
+
+| Tên | Duration | Dùng cho |
+|---|---|---|
+| `kAnimFast` | 150ms | Button feedback, hover |
+| `kAnimNormal` | 250ms | Entrance / exit widget |
+| `kAnimState` | 380ms | State transition (AnimatedSwitcher) |
+| `kAnimSlow` | 600ms | Success celebration, pulse ring |
 
 ---
 
@@ -387,10 +499,15 @@ Text('Hello', style: const TextStyle(fontSize: 20, color: Colors.black))
 test/
 └── shared/
     └── widgets/
-        ├── app_button_test.dart
-        ├── app_text_field_test.dart
-        ├── app_dialog_test.dart
-        ├── loading_view_test.dart
-        ├── error_view_test.dart
-        └── empty_view_test.dart
+        ├── app_button_test.dart           ← cần viết
+        ├── app_text_field_test.dart       ← cần viết
+        ├── app_dialog_test.dart           ← cần viết
+        ├── loading_view_test.dart         ← cần viết
+        ├── error_view_test.dart           ← cần viết
+        ├── empty_view_test.dart           ← cần viết
+        ├── stat_card_test.dart            ← cần viết
+        ├── time_entry_card_test.dart      ← cần viết
+        ├── lunar_date_badge_test.dart     ← cần viết
+        ├── attendance_chip_test.dart      ← cần viết
+        └── skeleton_loader_test.dart      ← cần viết
 ```

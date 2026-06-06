@@ -66,6 +66,10 @@ dependencies:
   # Path provider (temp directory for exports)
   path_provider: ^2.1.4
 
+  # UI / Fonts / Animations
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.0
+
   # Google Sign-In (Phase 1 stub - cần config platform)
   # google_sign_in: ^6.2.2
 

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_utils.dart';
@@ -96,7 +97,7 @@ class _StatsBody extends StatelessWidget {
                 color: AppColors.success,
               ),
             ],
-          ),
+          ).animate().fadeIn(duration: 220.ms).slideY(begin: 0.05, end: 0),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -114,7 +115,7 @@ class _StatsBody extends StatelessWidget {
                 color: AppColors.warning,
               ),
             ],
-          ),
+          ).animate(delay: 60.ms).fadeIn(duration: 220.ms).slideY(begin: 0.05, end: 0),
           const SizedBox(height: 24),
 
           // Bar chart
@@ -137,7 +138,7 @@ class _StatsBody extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
+            ).animate(delay: 120.ms).fadeIn(duration: 280.ms).slideY(begin: 0.04, end: 0),
             const SizedBox(height: 16),
           ],
 
@@ -176,7 +177,7 @@ class _StatsBody extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          ).animate(delay: 180.ms).fadeIn(duration: 280.ms).slideY(begin: 0.04, end: 0),
         ],
       ),
     );

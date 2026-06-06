@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/user.dart';
 import '../controllers/auth_controller.dart';
+import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -28,6 +32,8 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
+// ── Profile View ──────────────────────────────────────────────────────────────
+
 class _ProfileView extends ConsumerWidget {
   const _ProfileView({required this.user});
 
@@ -35,115 +41,96 @@ class _ProfileView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final settings = ref.watch(settingsControllerProvider).valueOrNull;
 
     return ListView(
       children: [
-        // Avatar + name section
-        Container(
-          color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              CircleAvatar(
-                radius: 40,
-                backgroundColor: colorScheme.primaryContainer,
-                child: user.avatarUrl != null
-                    ? ClipOval(
-                        child: Image.network(
-                          user.avatarUrl!,
-                          width: 80,
-                          height: 80,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              _InitialAvatar(name: user.displayName),
-                        ),
-                      )
-                    : _InitialAvatar(name: user.displayName),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                user.displayName,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 4),
-              if (user.email != null)
-                Text(
-                  user.email!,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              const SizedBox(height: 8),
-              Chip(
-                label: Text(
-                  user.isAnonymous ? 'Khách (Ẩn danh)' : user.accountType.name,
-                  style: TextStyle(fontSize: 12, color: colorScheme.primary),
-                ),
-                backgroundColor: colorScheme.primaryContainer,
-                side: BorderSide.none,
-              ),
-            ],
-          ),
-        ),
-        const Divider(height: 1),
+        // ── Avatar header with gradient ────────────────────────────────────
+        _AvatarHeader(user: user, isDark: isDark),
 
-        // Account type
-        ListTile(
-          leading: const Icon(Icons.person_outline),
-          title: const Text('Loại tài khoản'),
+        const SizedBox(height: AppSpacing.sm),
+
+        // ── Section: Tài khoản ─────────────────────────────────────────────
+        _SectionLabel(label: 'Tài khoản', isDark: isDark),
+        _SettingsTile(
+          icon: Icons.person_outline_rounded,
+          title: 'Loại tài khoản',
           trailing: Text(
             user.accountType == AccountType.individual ? 'Cá nhân' : 'Tổ chức',
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
           ),
           onTap: () => _showAccountTypeDialog(context, ref, user.accountType),
         ),
+        if (user.isAnonymous)
+          _SettingsTile(
+            icon: Icons.link_rounded,
+            iconColor: cs.primary,
+            title: 'Liên kết tài khoản',
+            subtitle: 'Đăng nhập Google / Zalo để không mất dữ liệu',
+            onTap: () => context.go(AppRoutes.onboarding),
+          ),
 
-        // Timesheet (Phase 3)
-        ListTile(
-          leading: const Icon(Icons.table_chart_outlined),
-          title: const Text('Timesheet'),
-          subtitle: const Text('Theo dõi giờ làm theo dự án'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(AppRoutes.timesheet),
+        const SizedBox(height: AppSpacing.sm),
+
+        // ── Section: Ứng dụng ──────────────────────────────────────────────
+        _SectionLabel(label: 'Ứng dụng', isDark: isDark),
+        _SettingsTile(
+          icon: Icons.dark_mode_outlined,
+          title: 'Chế độ tối',
+          trailing: Switch(
+            value: settings?.isDarkMode ?? false,
+            onChanged: (_) =>
+                ref.read(settingsControllerProvider.notifier).toggleDarkMode(),
+          ),
         ),
-
-        // Audit log (Phase 3)
-        ListTile(
-          leading: const Icon(Icons.history_outlined),
-          title: const Text('Nhật ký hoạt động'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(AppRoutes.auditLog),
-        ),
-
-        // Settings
-        ListTile(
-          leading: const Icon(Icons.settings_outlined),
-          title: const Text('Cài đặt'),
-          trailing: const Icon(Icons.chevron_right),
+        _SettingsTile(
+          icon: Icons.settings_outlined,
+          title: 'Cài đặt',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const SettingsScreen()),
           ),
         ),
 
-        if (user.isAnonymous) ...[
-          const Divider(),
-          ListTile(
-            leading: Icon(Icons.upgrade, color: colorScheme.primary),
-            title: const Text('Liên kết tài khoản'),
-            subtitle: const Text('Đăng nhập Google / Zalo để không mất dữ liệu'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go(AppRoutes.onboarding),
-          ),
-        ],
+        const SizedBox(height: AppSpacing.sm),
 
-        const Divider(),
-        ListTile(
-          leading: Icon(Icons.logout, color: colorScheme.error),
-          title: Text('Đăng xuất', style: TextStyle(color: colorScheme.error)),
-          onTap: () => _confirmLogout(context, ref),
+        // ── Section: Dữ liệu ───────────────────────────────────────────────
+        _SectionLabel(label: 'Dữ liệu & Báo cáo', isDark: isDark),
+        _SettingsTile(
+          icon: Icons.table_chart_outlined,
+          title: 'Timesheet',
+          subtitle: 'Theo dõi giờ làm theo dự án',
+          onTap: () => context.push(AppRoutes.timesheet),
         ),
-        const SizedBox(height: 32),
+        _SettingsTile(
+          icon: Icons.history_rounded,
+          title: 'Nhật ký hoạt động',
+          onTap: () => context.push(AppRoutes.auditLog),
+        ),
+
+        const SizedBox(height: AppSpacing.lg),
+
+        // ── Logout button ──────────────────────────────────────────────────
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 52),
+              foregroundColor: cs.error,
+              side: BorderSide(color: cs.error.withValues(alpha: 0.5)),
+              shape: RoundedRectangleBorder(
+                borderRadius: AppRadius.cardRadius,
+              ),
+            ),
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text('Đăng xuất'),
+            onPressed: () => _confirmLogout(context, ref),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
@@ -184,9 +171,13 @@ class _ProfileView extends ConsumerWidget {
         content: const Text('Bạn có chắc muốn đăng xuất?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Huỷ')),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Huỷ'),
+          ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Đăng xuất'),
           ),
@@ -200,6 +191,183 @@ class _ProfileView extends ConsumerWidget {
   }
 }
 
+// ── Avatar header ─────────────────────────────────────────────────────────────
+
+class _AvatarHeader extends StatelessWidget {
+  const _AvatarHeader({required this.user, required this.isDark});
+
+  final AppUser user;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [const Color(0xFF1E1B4B), const Color(0xFF312E81)]
+              : [AppColors.primary, const Color(0xFF3730A3)],
+        ),
+      ),
+      child: Column(
+        children: [
+          // Avatar
+          CircleAvatar(
+            radius: 48,
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            child: user.avatarUrl != null
+                ? ClipOval(
+                    child: Image.network(
+                      user.avatarUrl!,
+                      width: 96,
+                      height: 96,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          _InitialAvatar(name: user.displayName),
+                    ),
+                  )
+                : _InitialAvatar(name: user.displayName),
+          ),
+          const SizedBox(height: AppSpacing.md),
+
+          // Name
+          Text(
+            user.displayName,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+
+          // Email
+          if (user.email != null)
+            Text(
+              user.email!,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.white70,
+                  ),
+            ),
+          const SizedBox(height: AppSpacing.md),
+
+          // Account type chip
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+              border:
+                  Border.all(color: Colors.white.withValues(alpha: 0.25)),
+            ),
+            child: Text(
+              user.isAnonymous
+                  ? 'Khách (Ẩn danh)'
+                  : user.accountType == AccountType.individual
+                      ? 'Cá nhân'
+                      : 'Tổ chức',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Section label ─────────────────────────────────────────────────────────────
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.label, required this.isDark});
+
+  final String label;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.xs,
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: AppTextStyles.sectionTitle(isDark: isDark),
+      ),
+    );
+  }
+}
+
+// ── Settings tile ─────────────────────────────────────────────────────────────
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.iconColor,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final Color? iconColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final effectiveTrailing = trailing ?? (onTap != null
+        ? Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant)
+        : null);
+
+    return ListTile(
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: (iconColor ?? cs.onSurfaceVariant).withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+        ),
+        child: Icon(
+          icon,
+          size: 20,
+          color: iconColor ?? cs.onSurfaceVariant,
+        ),
+      ),
+      title: Text(title),
+      subtitle: subtitle != null ? Text(subtitle!) : null,
+      trailing: effectiveTrailing,
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+    );
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
 class _InitialAvatar extends StatelessWidget {
   const _InitialAvatar({required this.name});
 
@@ -210,10 +378,10 @@ class _InitialAvatar extends StatelessWidget {
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     return Text(
       initial,
-      style: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
-        color: Theme.of(context).colorScheme.primary,
+      style: const TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        color: Colors.white,
       ),
     );
   }
@@ -229,11 +397,21 @@ class _UnauthenticatedView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.person_off_outlined, size: 64),
-            const SizedBox(height: 16),
-            const Text('Chưa đăng nhập'),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onLogin, child: const Text('Đăng nhập')),
+            Icon(
+              Icons.person_off_outlined,
+              size: 64,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Chưa đăng nhập',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              onPressed: onLogin,
+              child: const Text('Đăng nhập'),
+            ),
           ],
         ),
       );
